@@ -59,9 +59,7 @@ export default function Login() {
       >
         <header>
           <h1 className="text-lg font-semibold text-slate-900">{strings.login.heading}</h1>
-          <p className="text-sm text-slate-500">
-            {strings.app.title} — {strings.app.city}
-          </p>
+          <p className="text-sm text-slate-500">{strings.app.title}</p>
         </header>
 
         {expired && (

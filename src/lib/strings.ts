@@ -3,7 +3,6 @@
 export const strings = {
   app: {
     title: 'Panel de flota',
-    city: 'Villa Montes',
     operator: 'Mototaxi Seguro es un servicio de AC Comercial',
   },
   reports: {
