@@ -34,7 +34,6 @@ export function Layout() {
         <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-2 px-4 py-3">
           <div>
             <p className="text-sm font-semibold text-slate-900">{strings.app.title}</p>
-            <p className="text-xs text-slate-500">{strings.app.city}</p>
           </div>
           <div className="flex items-center gap-3 text-sm">
             {/* Acting as a business, the business is the context: no picker. */}

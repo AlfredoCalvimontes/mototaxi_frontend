@@ -50,5 +50,5 @@
     "react-router-dom": "^7.18.1",
     "zod": "^4.4.3"
   },
-  "description": "Panel de administración de mototaxis (Villa Montes) — SPA React + Vite"
+  "description": "Panel de administración de mototaxis — SPA React + Vite"
 }

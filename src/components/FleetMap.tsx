@@ -3,12 +3,9 @@ import 'leaflet/dist/leaflet.css';
 import { MapContainer, Marker, Polygon, Popup, TileLayer, Tooltip } from 'react-leaflet';
 
 import type { GeoJsonPolygon, VehicleSummary } from '@/api/types';
-import { toLatLngs } from '@/lib/geo';
+import { centerOf, toLatLngs } from '@/lib/geo';
 import { EMPTY, formatRelative, markerLabel } from '@/lib/format';
 import { strings } from '@/lib/strings';
-
-/** Villa Montes (spec §2), used when nothing has a position to centre on. */
-const CITY_CENTER: [number, number] = [-21.26235, -63.46903];
 
 /**
  * Leaflet's default marker icons are resolved from a CDN path that does not
@@ -54,11 +51,17 @@ export function FleetMap({
     );
   }
 
-  const center: [number, number] = [located[0]!.lat, located[0]!.lon];
+  // One unit is the point of interest; several are read against the perimeters
+  // of the cities in view, or against each other where none is drawn.
+  const positions = located.map((unit): [number, number] => [unit.lat, unit.lon]);
+  const center =
+    located.length === 1
+      ? positions[0]!
+      : (centerOf(geofences.flatMap(toLatLngs)) ?? centerOf(positions)!);
 
   return (
     <MapContainer
-      center={located.length === 1 ? center : CITY_CENTER}
+      center={center}
       zoom={14}
       scrollWheelZoom={false}
       // `isolate` keeps Leaflet's panes (z-index up to 1000) inside the map's own
