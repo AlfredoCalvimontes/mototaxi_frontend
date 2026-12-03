@@ -1,6 +1,38 @@
 /** Single es-BO catalog. No i18n framework: the panel ships in one locale. */
 
 export const strings = {
+  telegram: {
+    action: 'Telegram',
+    title: (name: string) => `Telegram de ${name}`,
+    intro:
+      'El conductor recibe y contesta los viajes en el bot de la empresa. El enlace solo sirve si su Telegram tiene el número registrado aquí.',
+    status: {
+      NOT_LINKED: 'Sin vincular',
+      INVITED: 'Invitado, falta vincular',
+      LINKED: 'Vinculado',
+      BLOCKED: 'Bloqueó el bot',
+    },
+    channel: { WHATSAPP: 'WhatsApp', TELEGRAM: 'Telegram' },
+    channelNow: (channel: string) => `Recibe por ${channel}`,
+    blockedInTrip: 'No se puede cambiar durante un viaje.',
+    invite: 'Invitar a Telegram',
+    shownOnce: (expires: string) =>
+      `Envíale este enlace ahora: no se vuelve a mostrar. Sirve una vez, hasta ${expires}.`,
+    copy: 'Copiar',
+    copied: 'Copiado',
+    unlink: 'Quitar vínculo',
+    unlinkHint: 'Olvida su Telegram, lo saca de turno y vuelve a WhatsApp.',
+    toWhatsApp: 'Pasar a WhatsApp',
+    toTelegram: 'Pasar a Telegram',
+    botHeading: 'Bot de Telegram',
+    botConfigured: (username: string) => `Bot activo: @${username}`,
+    botMissing: 'La empresa todavía no tiene bot.',
+    botToken: 'Token del bot',
+    botTokenHint: 'Lo entrega @BotFather. Se guarda cifrado y no se vuelve a mostrar.',
+    botSave: 'Guardar bot',
+    botDelete: 'Quitar bot',
+    alertBlocked: 'conductores bloquearon el bot de Telegram',
+  },
   app: {
     title: 'Panel de flota',
     operator: 'Mototaxi AC Comercial es un servicio de AC Comercial',

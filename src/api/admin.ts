@@ -25,6 +25,10 @@ import type {
   UserCityAccess,
   WhatsAppConfig,
   AssignVehiclePayload,
+  DriverChannel,
+  SaveTelegramBotPayload,
+  TelegramBot,
+  TelegramInvite,
   ChangeDriverStatusPayload,
   ChangeVehicleStatusPayload,
   CreateDriverPayload,
@@ -268,6 +272,38 @@ export function issueDriverPhoneKey(driverUuid: UUID): Promise<PhoneKey> {
 
 export function revokeDriverPhoneKey(driverUuid: UUID): Promise<null> {
   return request<null>(`/admin/drivers/${seg(driverUuid)}/phone-key`, { method: 'DELETE' });
+}
+
+// --- Telegram, the drivers' channel -----------------------------------------
+
+export function inviteDriverTelegram(driverUuid: UUID): Promise<TelegramInvite> {
+  return request<TelegramInvite>(`/admin/drivers/${seg(driverUuid)}/telegram-invite`, {
+    method: 'POST',
+  });
+}
+
+export function unlinkDriverTelegram(driverUuid: UUID): Promise<null> {
+  return request<null>(`/admin/drivers/${seg(driverUuid)}/telegram`, { method: 'DELETE' });
+}
+
+export function setDriverChannel(driverUuid: UUID, channel: DriverChannel): Promise<null> {
+  return request<null>(`/admin/drivers/${seg(driverUuid)}/channel`, {
+    method: 'PATCH',
+    json: { channel },
+  });
+}
+
+/** The company's bot, without its token. 404 until one is saved. */
+export function getTelegramBot(): Promise<TelegramBot> {
+  return request<TelegramBot>('/admin/telegram-bot');
+}
+
+export function saveTelegramBot(payload: SaveTelegramBotPayload): Promise<TelegramBot> {
+  return request<TelegramBot>('/admin/telegram-bot', { method: 'PUT', json: payload });
+}
+
+export function deleteTelegramBot(): Promise<null> {
+  return request<null>('/admin/telegram-bot', { method: 'DELETE' });
 }
 
 /** The driver's own trace set beside their unit's, to spot a gap between them. */
