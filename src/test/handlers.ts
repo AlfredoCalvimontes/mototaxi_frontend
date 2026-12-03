@@ -100,6 +100,17 @@ export const handlers = [
   http.patch(`${BASE}/admin/drivers/:uuid/vehicle`, () => HttpResponse.json(fx.driver)),
   http.delete(`${BASE}/admin/drivers/:uuid`, () => new HttpResponse(null, { status: 204 })),
 
+  // telegram
+  http.get(`${BASE}/admin/telegram-bot`, () =>
+    HttpResponse.json({ detail: 'No Telegram bot' }, { status: 404 }),
+  ),
+  http.post(`${BASE}/admin/drivers/:uuid/telegram-invite`, () =>
+    HttpResponse.json({
+      link: 'https://t.me/empresa_bot?start=abc',
+      expires_at: '2026-12-04T12:00:00Z',
+    }),
+  ),
+
   // settings
   http.get(`${BASE}/admin/settings`, () => HttpResponse.json([fx.sharedLocationSetting])),
   http.put(`${BASE}/admin/settings/:key`, async ({ request }) => {

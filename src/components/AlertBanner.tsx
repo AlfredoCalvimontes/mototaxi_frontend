@@ -49,6 +49,7 @@ const items: AlertItem[] = [
     label: strings.dashboard.alertDriversNoCredit,
     to: '/conductores?credito=agotado',
   },
+  { key: 'telegram_blocked_drivers', label: strings.telegram.alertBlocked, to: '/conductores' },
   { key: 'failed_actions', label: strings.dashboard.alertFailedActions },
 ];
 

@@ -216,6 +216,8 @@ export const driver: Driver = {
   last_checkin_at: '2026-07-20T11:00:00Z',
   has_checked_in_today: true,
   has_phone_key: false,
+  channel: 'WHATSAPP',
+  telegram_status: 'NOT_LINKED',
   lat: null,
   lon: null,
   location_updated_at: null,
@@ -312,6 +314,7 @@ export const alerts: Alerts = {
   overdue_trips: 0,
   auto_completed_trips: 2,
   drivers_without_checkin: 2,
+  telegram_blocked_drivers: 0,
 };
 
 export const noAlerts: Alerts = {
@@ -320,6 +323,7 @@ export const noAlerts: Alerts = {
   overdue_trips: 0,
   auto_completed_trips: 0,
   drivers_without_checkin: 0,
+  telegram_blocked_drivers: 0,
 };
 
 export const positionCheck: DriverPositionCheck = {

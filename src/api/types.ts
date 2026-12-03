@@ -145,11 +145,25 @@ export type Alerts = {
   overdue_trips: number;
   auto_completed_trips: number;
   drivers_without_checkin: number;
+  telegram_blocked_drivers: number;
 };
 
 // --- fleet ----------------------------------------------------------------
 
+export type DriverChannel = 'WHATSAPP' | 'TELEGRAM';
+
+export type TelegramStatus = 'NOT_LINKED' | 'INVITED' | 'LINKED' | 'BLOCKED';
+
+export type TelegramBot = { bot_uuid: UUID; username: string; is_active: boolean };
+
+/** The link exists only in this response: the server keeps a digest. */
+export type TelegramInvite = { link: string; expires_at: IsoDateTime };
+
+export type SaveTelegramBotPayload = { token: string; is_active: boolean };
+
 export type Driver = {
+  channel: DriverChannel;
+  telegram_status: TelegramStatus;
   driver_uuid: UUID;
   name: string;
   ci: string;

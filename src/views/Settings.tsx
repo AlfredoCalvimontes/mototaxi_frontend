@@ -12,6 +12,7 @@ import { TableSkeleton } from '@/components/Skeleton';
 import { errorText } from '@/lib/errors';
 import { formatDateTime } from '@/lib/format';
 import { strings } from '@/lib/strings';
+import { TelegramBotCard } from '@/views/TelegramBotCard';
 
 /** Whole numbers only: "30.5" or "3e1" are typos, not intentions. */
 function parseWhole(text: string): number | null {
@@ -169,6 +170,7 @@ export default function Settings() {
       {settings.data.map((setting) => (
         <SettingCard key={`${setting.key}:${setting.value}`} setting={setting} />
       ))}
+      <TelegramBotCard />
     </div>
   );
 }

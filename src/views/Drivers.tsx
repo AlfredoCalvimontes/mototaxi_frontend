@@ -18,6 +18,7 @@ import { AssignVehicleDialog } from '@/views/fleet/AssignVehicleDialog';
 import { DriverForm } from '@/views/fleet/DriverForm';
 import { DriverStatusDialog } from '@/views/fleet/DriverStatusDialog';
 import { PhoneKeyDialog } from '@/views/fleet/PhoneKeyDialog';
+import { TelegramDialog } from '@/views/fleet/TelegramDialog';
 import { PositionCheckDialog } from '@/views/fleet/PositionCheckDialog';
 import { UsageCreditDialog } from '@/views/fleet/UsageCreditDialog';
 import { DriverCreditHistoryDialog } from '@/views/fleet/DriverCreditHistoryDialog';
@@ -57,6 +58,7 @@ type DriverDialog =
   | { kind: 'city'; driver: Driver }
   | { kind: 'phoneKey'; driver: Driver }
   | { kind: 'position'; driver: Driver }
+  | { kind: 'telegram'; driver: Driver }
   | { kind: 'credit'; driver: Driver }
   | { kind: 'creditHistory'; driver: Driver }
   | { kind: 'retire'; driver: Driver };
@@ -462,6 +464,18 @@ export default function Drivers() {
             <RowAction key="position" onClick={() => setDialog({ kind: 'position', driver })}>
               {strings.drivers.positionCheck}
             </RowAction>,
+            <RowAction
+              key="telegram"
+              active={driver.channel === 'TELEGRAM'}
+              onClick={() => setDialog({ kind: 'telegram', driver })}
+            >
+              {strings.telegram.action}
+              {driver.telegram_status !== 'NOT_LINKED' && (
+                <ToneBadge tone={driver.telegram_status === 'LINKED' ? 'good' : 'warn'}>
+                  {strings.telegram.status[driver.telegram_status]}
+                </ToneBadge>
+              )}
+            </RowAction>,
             driver.usage_credit_enabled ? (
               <RowAction key="credit" onClick={() => setDialog({ kind: 'credit', driver })}>
                 {strings.drivers.addCredit}
@@ -654,6 +668,9 @@ export default function Drivers() {
       )}
       {dialog?.kind === 'creditHistory' && (
         <DriverCreditHistoryDialog driver={dialog.driver} onClose={() => setDialog(null)} />
+      )}
+      {dialog?.kind === 'telegram' && (
+        <TelegramDialog driver={dialog.driver} onClose={() => setDialog(null)} />
       )}
       {dialog?.kind === 'position' && (
         <PositionCheckDialog driver={dialog.driver} onClose={() => setDialog(null)} />
