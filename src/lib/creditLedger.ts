@@ -38,6 +38,19 @@ function detailText(detail: Record<string, unknown> | null, key: string): string
   return typeof value === 'string' ? value : '';
 }
 
+/** A price change, told per trip when either side of it charged by trip. */
+function describeReprice(detail: Record<string, unknown> | null): string {
+  const from = Number(detailText(detail, 'from_trip_credit'));
+  const to = Number(detailText(detail, 'to_trip_credit'));
+  if (from > 0 || to > 0) {
+    return strings.creditLedger.repriceTripDetail(formatCredit(from), formatCredit(to));
+  }
+  return strings.creditLedger.repriceDetail(
+    formatRate(detailText(detail, 'from_rate')),
+    formatRate(detailText(detail, 'to_rate')),
+  );
+}
+
 /** What the row says, in one line. Manual rows show their note; system rows say what happened. */
 export function describeCreditRow(row: CreditTransaction): string {
   switch (row.kind) {
@@ -54,11 +67,12 @@ export function describeCreditRow(row: CreditTransaction): string {
         : strings.creditLedger.drainDetail(formatCredit(row.rate_applied));
     case 'PLAN_CHANGE':
       return strings.creditLedger.planChangeDetail(row.usage_plan_name ?? '—');
+    case 'TRIP_CHARGE':
+      return row.rate_applied === null
+        ? ''
+        : strings.creditLedger.tripChargeDetail(formatCredit(row.rate_applied));
     case 'REPRICE':
-      return strings.creditLedger.repriceDetail(
-        formatRate(detailText(row.detail, 'from_rate')),
-        formatRate(detailText(row.detail, 'to_rate')),
-      );
+      return describeReprice(row.detail);
     case 'CLEARED':
       return strings.creditLedger.clearedDetail;
     case 'OPENING':

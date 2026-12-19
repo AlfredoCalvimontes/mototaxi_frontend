@@ -78,7 +78,12 @@ export function UsageCreditDialog({ driver, onClose }: { driver: Driver; onClose
         <p className={`text-sm ${driver.usage_credit_expired ? 'text-red-700' : 'text-slate-600'}`}>
           {driver.usage_credit_expired
             ? strings.fleet.addCreditExpiredIntro(balance)
-            : strings.fleet.addCreditIntro(balance, formatDateTime(driver.usage_credit_expires_at))}
+            : driver.usage_trip_credit
+              ? strings.fleet.addCreditTripIntro(balance, formatCredit(driver.usage_trip_credit))
+              : strings.fleet.addCreditIntro(
+                  balance,
+                  formatDateTime(driver.usage_credit_expires_at),
+                )}
         </p>
 
         <Field
