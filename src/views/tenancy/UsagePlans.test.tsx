@@ -68,6 +68,44 @@ describe('planes de uso', () => {
     );
   });
 
+  test('crea un plan que cobra por viaje', async () => {
+    const bodies = capture('post', '/admin/usage-plans', fx.rentalPlan);
+    const { user } = renderApp(<UsagePlans />);
+    await screen.findByRole('table');
+
+    await user.click(screen.getByRole('button', { name: 'Nuevo plan' }));
+    const dialog = within(screen.getByRole('dialog'));
+    await user.type(dialog.getByLabelText(/Nombre/), 'Por carrera');
+    await user.selectOptions(dialog.getByLabelText('Forma de cobro'), 'trip');
+    await user.type(dialog.getByLabelText(/Crédito por viaje/), '2');
+    await user.click(dialog.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() =>
+      expect(bodies).toEqual([
+        { name: 'Por carrera', daily_credit: 0, trip_credit: 2, includes_vehicle_rental: false },
+      ]),
+    );
+  });
+
+  test('pasar de día a viaje envía los dos precios', async () => {
+    withDrivers(fx.driverWithCredit);
+    withDetail(fx.rentalPlan, 3);
+    const bodies = capture(
+      'patch',
+      `/admin/usage-plans/${fx.rentalPlan.usage_plan_uuid}`,
+      fx.rentalPlan,
+    );
+    const { user } = renderApp(<UsagePlans />);
+
+    await user.click((await rowFor('Alquiler de moto')).getByRole('button', { name: 'Editar' }));
+    const dialog = within(screen.getByRole('dialog'));
+    await user.selectOptions(dialog.getByLabelText('Forma de cobro'), 'trip');
+    expect(await dialog.findByRole('alert')).toHaveTextContent(/afecta a 3 conductores/);
+    await user.click(dialog.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() => expect(bodies).toEqual([{ daily_credit: 0, trip_credit: 60 }]));
+  });
+
   test('un precio negativo o ilegible no se envía', async () => {
     const bodies = capture('post', '/admin/usage-plans', fx.rentalPlan);
     const { user } = renderApp(<UsagePlans />);
@@ -99,9 +137,7 @@ describe('planes de uso', () => {
     await user.clear(price);
     await user.type(price, '45');
 
-    expect(await dialog.findByRole('alert')).toHaveTextContent(
-      /recalcula el vencimiento de 3 conductores/,
-    );
+    expect(await dialog.findByRole('alert')).toHaveTextContent(/afecta a 3 conductores/);
     await user.click(dialog.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(bodies).toEqual([{ daily_credit: 45 }]));
   });

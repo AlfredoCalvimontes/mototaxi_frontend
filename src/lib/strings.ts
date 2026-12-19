@@ -346,15 +346,22 @@ export const strings = {
     ownerPlatform: 'Plataforma',
     heading: 'Planes de uso',
     intro:
-      'Cada plan fija cuánto crédito consume un conductor por día. Los conductores se asignan a un plan; ' +
-      'si cambias el precio, el vencimiento de todos los conductores del plan se recalcula.',
+      'Cada plan cobra crédito por día o por viaje finalizado. Los conductores se asignan a un plan; ' +
+      'si cambias el precio, se aplica a todos los conductores del plan.',
     newPlan: 'Nuevo plan',
     newGlobalPlan: 'Nuevo plan global',
     editPlan: 'Editar plan',
     name: 'Nombre',
+    billing: 'Forma de cobro',
+    billingDay: 'Por día',
+    billingTrip: 'Por viaje finalizado',
+    price: 'Precio',
     dailyCredit: 'Crédito por día',
+    tripCredit: 'Crédito por viaje',
     dailyCreditHint:
       'Es el precio del plan y lo que se descuenta cada día. 0 = sin control de crédito.',
+    tripCreditHint:
+      'Se descuenta por cada viaje finalizado. Sin saldo para un viaje no se reciben ofertas. 0 = sin control de crédito.',
     dailyCreditInvalid: 'Escribe un número, 0 o mayor.',
     rental: 'Incluye alquiler del vehículo',
     rentalHint: 'Solo una etiqueta para el equipo: no cambia el cobro.',
@@ -370,14 +377,15 @@ export const strings = {
     delete: 'Eliminar',
     free: 'Sin cobro',
     perDay: (value: string) => `${value} por día`,
+    perTrip: (value: string) => `${value} por viaje`,
     empty: 'Todavía no hay planes. Sin un plan no se pueden registrar conductores.',
     emptyPresetsIntro: 'Empieza con uno de estos modelos y ajusta el precio:',
     presetRental: 'Alquiler de moto + sistema',
     presetService: 'Solo sistema',
     presetCustom: 'Acuerdo personalizado',
     repriceWarning: (count: number) =>
-      `Cambiar el precio recalcula el vencimiento de ${count} conductor${count === 1 ? '' : 'es'} de este plan, ` +
-      'descontando antes lo consumido al precio anterior.',
+      `El cambio de precio afecta a ${count} conductor${count === 1 ? '' : 'es'} de este plan; ` +
+      'antes se descuenta lo consumido al precio anterior.',
     toPaidWarning: (count: number) =>
       `El plan pasa de sin cobro a pagado: ${count} conductor${count === 1 ? '' : 'es'} quedará${count === 1 ? '' : 'n'} ` +
       'con crédito vencido hasta que les agregues crédito.',
@@ -856,6 +864,8 @@ export const strings = {
       'Al cambiar de plan se descuenta lo consumido hasta ahora al precio del plan anterior. ' +
       'Si el nuevo plan es sin cobro se borra el crédito; si pasa de sin cobro a pagado, empieza en cero.',
     addCreditTitle: (name: string) => `Agregar crédito a ${name}`,
+    addCreditTripIntro: (balance: string, price: string) =>
+      `Crédito actual: ${balance}. Se descuentan ${price} por viaje.`,
     addCreditIntro: (balance: string, expires: string) =>
       `Crédito actual: ${balance}. Vence el ${expires}.`,
     addCreditExpiredIntro: (balance: string) =>
@@ -960,6 +970,7 @@ export const strings = {
       REPRICE: 'Cambio de tarifa',
       CLEARED: 'Crédito retirado',
       OPENING: 'Saldo inicial',
+      TRIP_CHARGE: 'Viaje',
     },
     kind: 'Tipo',
     allKinds: 'Todos los tipos',
@@ -978,8 +989,10 @@ export const strings = {
     drainDetail: (rate: string) => `Consumo a ${rate} por día`,
     planChangeDetail: (plan: string) => `Plan: ${plan}`,
     repriceDetail: (from: string, to: string) => `Tarifa de ${from} a ${to} por día`,
+    repriceTripDetail: (from: string, to: string) => `Tarifa de ${from} a ${to} por viaje`,
     clearedDetail: 'El plan pasó a gratuito y el crédito restante se retiró.',
     openingDetail: 'Saldo que tenía antes de empezar el historial.',
+    tripChargeDetail: (price: string) => `Viaje finalizado a ${price}`,
     summaryBalanceNow: 'Saldo ahora',
     summarySettled: 'Saldo registrado',
     summaryToppedUp: 'Total recargado',

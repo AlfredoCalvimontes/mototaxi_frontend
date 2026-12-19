@@ -7,6 +7,7 @@ import { strings } from '@/lib/strings';
 const KINDS: CreditKind[] = [
   'TOPUP',
   'MANUAL_DEDUCTION',
+  'TRIP_CHARGE',
   'DRAIN',
   'PLAN_CHANGE',
   'REPRICE',

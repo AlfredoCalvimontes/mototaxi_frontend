@@ -14,7 +14,7 @@ import type { UsagePlan } from '@/api/types';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { DataTable, type Column } from '@/components/DataTable';
 import { ErrorState } from '@/components/ErrorState';
-import { Field, FormDialog } from '@/components/Field';
+import { Field, FormDialog, SelectField } from '@/components/Field';
 import { TableSkeleton } from '@/components/Skeleton';
 import { ToneBadge } from '@/components/StatusBadge';
 import { parseCredit } from '@/lib/dirty';
@@ -37,13 +37,20 @@ const PRESETS: { label: string; draft: Draft }[] = [
 
 type Dialog = { plan: UsagePlan | null; draft?: Draft } | null;
 
+type Billing = 'day' | 'trip';
+
+/** A plan charges by one of its two prices; the other is zero. */
+const priceOf = (plan: UsagePlan) => plan.trip_credit || plan.daily_credit;
+
 /** Where a price edit lands for the drivers on the plan. */
 function priceImpact(
   before: number,
   after: number | null,
   drivers: number,
+  sameBilling: boolean,
 ): 'none' | 'reprice' | 'toPaid' | 'toFree' {
-  if (after === null || after === before || drivers === 0) return 'none';
+  if (after === null || drivers === 0) return 'none';
+  if (after === before && (sameBilling || after === 0)) return 'none';
   if (before === 0) return 'toPaid';
   if (after === 0) return 'toFree';
   return 'reprice';
@@ -64,7 +71,9 @@ function PlanForm({
   const queryClient = useQueryClient();
   const editing = plan !== null;
   const [name, setName] = useState(plan?.name ?? draft?.name ?? '');
-  const [price, setPrice] = useState(plan ? String(plan.daily_credit) : (draft?.price ?? ''));
+  const [price, setPrice] = useState(plan ? String(priceOf(plan)) : (draft?.price ?? ''));
+  const storedBilling: Billing = plan && plan.trip_credit > 0 ? 'trip' : 'day';
+  const [billing, setBilling] = useState<Billing>(storedBilling);
   const [rental, setRental] = useState(plan?.includes_vehicle_rental ?? draft?.rental ?? false);
   const [description, setDescription] = useState(plan?.description ?? '');
   // Only the main business may offer a plan to every empresa; set once, at creation.
@@ -86,17 +95,20 @@ function PlanForm({
   const amount = parseCredit(price);
   const validPrice = amount !== null && Number.isFinite(amount) && amount >= 0;
   const impact = editing
-    ? priceImpact(plan.daily_credit, validPrice ? amount : null, drivers)
+    ? priceImpact(priceOf(plan), validPrice ? amount : null, drivers, billing === storedBilling)
     : 'none';
   const crossesZero = impact === 'toPaid' || impact === 'toFree';
 
   const save = useMutation({
     mutationFn: () => {
       const text = description.trim();
+      const daily = billing === 'day' ? amount! : 0;
+      const trip = billing === 'trip' ? amount! : 0;
       if (!editing) {
         return createUsagePlan({
           name: name.trim(),
-          daily_credit: amount!,
+          daily_credit: daily,
+          ...(trip > 0 && { trip_credit: trip }),
           includes_vehicle_rental: rental,
           ...(text && { description: text }),
           ...((global || (mainBusiness && shared)) && { is_shared: true }),
@@ -104,7 +116,8 @@ function PlanForm({
       }
       return updateUsagePlan(plan.usage_plan_uuid, {
         ...(name.trim() !== plan.name && { name: name.trim() }),
-        ...(amount !== plan.daily_credit && { daily_credit: amount! }),
+        ...(daily !== plan.daily_credit && { daily_credit: daily }),
+        ...(trip !== plan.trip_credit && { trip_credit: trip }),
         ...(rental !== plan.includes_vehicle_rental && { includes_vehicle_rental: rental }),
         ...((plan.description ?? '') !== text && { description: text || null }),
         ...(crossesZero && { confirm_affected_drivers: drivers }),
@@ -134,12 +147,21 @@ function PlanForm({
     <FormDialog title={editing ? t.editPlan : t.newPlan} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         <Field label={t.name} value={name} onChange={setName} required error={problems.name} />
+        <SelectField
+          label={t.billing}
+          value={billing}
+          onChange={(value) => setBilling(value as Billing)}
+          options={[
+            { value: 'day', label: t.billingDay },
+            { value: 'trip', label: t.billingTrip },
+          ]}
+        />
         <Field
-          label={t.dailyCredit}
+          label={billing === 'day' ? t.dailyCredit : t.tripCredit}
           value={price}
           onChange={setPrice}
           required
-          hint={t.dailyCreditHint}
+          hint={billing === 'day' ? t.dailyCreditHint : t.tripCreditHint}
           error={problems.price}
         />
         <div className="space-y-1">
@@ -269,10 +291,14 @@ export default function UsagePlans() {
     },
     {
       id: 'price',
-      header: t.dailyCredit,
+      header: t.price,
       align: 'right',
-      sortValue: (x) => x.daily_credit,
-      cell: (x) => (x.daily_credit === 0 ? t.free : t.perDay(formatCredit(x.daily_credit))),
+      sortValue: priceOf,
+      cell: (x) => {
+        if (priceOf(x) === 0) return t.free;
+        const value = formatCredit(priceOf(x));
+        return x.trip_credit > 0 ? t.perTrip(value) : t.perDay(value);
+      },
     },
     {
       id: 'rental',

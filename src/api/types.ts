@@ -199,6 +199,8 @@ export type Driver = {
   usage_plan_name: string | null;
   /** The plan's price per day; `0` is a plan without credit tracking. */
   usage_daily_credit: number | null;
+  /** The plan's price per completed trip; `0` when it does not charge by trip. */
+  usage_trip_credit: number | null;
   includes_vehicle_rental: boolean | null;
   created_at: IsoDateTime;
   /** Owning city. `null` until an admin assigns one. */
@@ -277,7 +279,14 @@ export type AddUsageCreditPayload = {
 
 /** What a ledger row was for; mirrors the backend's `CreditTransactionKind`. */
 export type CreditKind =
-  'TOPUP' | 'MANUAL_DEDUCTION' | 'DRAIN' | 'PLAN_CHANGE' | 'REPRICE' | 'CLEARED' | 'OPENING';
+  | 'TOPUP'
+  | 'MANUAL_DEDUCTION'
+  | 'DRAIN'
+  | 'PLAN_CHANGE'
+  | 'REPRICE'
+  | 'CLEARED'
+  | 'OPENING'
+  | 'TRIP_CHARGE';
 
 /** One row of a driver's credit ledger. Amounts are in credit units. */
 export type CreditTransaction = {
@@ -421,12 +430,14 @@ export type UpdateVehicleTypePayload = {
   is_active?: boolean;
 };
 
-/** A tenant's own pricing: what a driver pays per day and what that covers. */
+/** A tenant's own pricing: what a driver pays per day or per trip, and what that covers. */
 export type UsagePlan = {
   usage_plan_uuid: UUID;
   name: string;
-  /** The price and the drain rate. `0` means no credit tracking. */
+  /** Price per day, drained continuously. At most one of the two prices is above 0. */
   daily_credit: number;
+  /** Price per completed trip. Both at `0` means no credit tracking. */
+  trip_credit: number;
   /** A label for managers only; it changes nothing in the billing. */
   includes_vehicle_rental: boolean;
   description: string | null;
@@ -447,6 +458,7 @@ export type UsagePlan = {
 export type CreateUsagePlanPayload = {
   name: string;
   daily_credit: number;
+  trip_credit?: number;
   includes_vehicle_rental?: boolean;
   description?: string | null;
   /** Only the main business may share a plan; the server refuses others. */
@@ -454,7 +466,7 @@ export type CreateUsagePlanPayload = {
 };
 
 /**
- * A field left out is unchanged. A new `daily_credit` re-prices every driver on
+ * A field left out is unchanged. A new price re-prices every driver on
  * the plan; when it crosses zero (free to paid expires them all, paid to free
  * clears them) `confirm_affected_drivers` must equal their number, or the
  * server answers 409.
@@ -462,6 +474,7 @@ export type CreateUsagePlanPayload = {
 export type UpdateUsagePlanPayload = {
   name?: string;
   daily_credit?: number;
+  trip_credit?: number;
   includes_vehicle_rental?: boolean;
   description?: string | null;
   is_active?: boolean;

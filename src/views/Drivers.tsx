@@ -102,7 +102,8 @@ const TRACKING_BADGES: Record<
 /** The expiry moment, red once the credit has run out and amber in its last days. */
 function CreditExpiry({ driver }: { driver: Driver }) {
   const { state, hoursLeft } = usageCreditState(driver);
-  if (state === 'off' || !driver.usage_credit_expires_at) return null;
+  // A per-trip credit has no expiry date, but it can still be too low for a trip.
+  if (state === 'off' || (!driver.usage_credit_expires_at && state !== 'expired')) return null;
   const text = {
     ok: '',
     soon: 'font-medium text-amber-700',
@@ -110,9 +111,11 @@ function CreditExpiry({ driver }: { driver: Driver }) {
   }[state];
   return (
     <div className="flex flex-col items-start gap-0.5">
-      <span className={`tabular-nums ${text}`}>
-        {formatDateTime(driver.usage_credit_expires_at)}
-      </span>
+      {driver.usage_credit_expires_at && (
+        <span className={`tabular-nums ${text}`}>
+          {formatDateTime(driver.usage_credit_expires_at)}
+        </span>
+      )}
       {state === 'expired' && (
         <ToneBadge tone="bad" title={strings.drivers.creditExpiredHint}>
           {strings.drivers.creditExpiredBadge}
